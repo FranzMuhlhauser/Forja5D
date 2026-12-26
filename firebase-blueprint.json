@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "UserState": {
+      "title": "UserState",
+      "description": "Estado privado de entrenamiento del usuario autenticado (perfil, plan de 5 días, semana actual, ajustes, fecha de inicio y check-in de energía).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID de Firebase Auth propietario del documento.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Fecha de inicio de la rutina en formato YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "profile": {
+          "type": "object",
+          "description": "Respuestas del cuestionario inicial del usuario (nivel, objetivo, tiempo, zona, molestias, severidad, experiencia con rueda).",
+          "$ref": "#/entities/UserProfile"
+        },
+        "plan": {
+          "type": "object",
+          "description": "Plan de entrenamiento de 5 días generado por reglas locales."
+        },
+        "weekly": {
+          "type": "object",
+          "description": "Días completados de la semana, semanas completadas y fecha del último reinicio."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Preferencias de sonido, vibración y modo semana de descarga."
+        },
+        "readiness": {
+          "type": "object",
+          "description": "Check-in diario de energía previo a entrenar (fecha y nivel: bien, cansado o molestia)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor al crear el documento."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor en la última actualización."
+        }
+      },
+      "required": [
+        "ownerId",
+        "startDate",
+        "weekly",
+        "settings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil de entrenamiento configurado durante el cuestionario inicial.",
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["principiante", "intermedio", "avanzado"]
+        },
+        "goal": {
+          "type": "string",
+          "enum": ["tonificar", "fuerza", "perder_grasa"]
+        },
+        "sessionMinutes": {
+          "type": "number",
+          "enum": [30, 45, 60]
+        },
+        "focusZone": {
+          "type": "string",
+          "enum": ["ninguna", "pecho", "espalda", "piernas_gluteos", "hombros", "brazos", "abdomen"]
+        },
+        "injurySeverity": {
+          "type": "string",
+          "enum": ["leve", "aguda"]
+        },
+        "wheelExperience": {
+          "type": "string",
+          "enum": ["ninguna", "algo", "bastante"]
+        },
+        "startDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "ExerciseLog": {
+      "title": "ExerciseLog",
+      "description": "Registro histórico de un ejercicio completado dentro de una sesión del usuario.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID propietario del registro.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "dayNumber": {
+          "type": "number",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "exerciseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "exerciseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["reps", "seg"]
+        },
+        "isWeighted": {
+          "type": "boolean"
+        },
+        "sets": {
+          "type": "array",
+          "description": "Lista acotada (1..15) de series registradas con peso, repeticiones, estado y RIR opcional."
+        },
+        "maxWeight": {
+          "type": "number"
+        },
+        "totalVolume": {
+          "type": "number"
+        },
+        "totalReps": {
+          "type": "number"
+        },
+        "targetMin": {
+          "type": "number"
+        },
+        "targetMax": {
+          "type": "number"
+        },
+        "deloadSession": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "dayNumber",
+        "exerciseId",
+        "exerciseName",
+        "unit",
+        "isWeighted",
+        "sets",
+        "maxWeight",
+        "totalVolume",
+        "totalReps",
+        "targetMin",
+        "targetMax",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserState"
+      },
+      "description": "Documento raíz privado de estado de entrenamiento para cada usuario autenticado con Google."
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/ExerciseLog"
+      },
+      "description": "Subcolección de historial de ejercicios por sesión (evita crecimiento ilimitado en el documento raíz)."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Forja 5D",
+  "description": "Rutina semanal de 5 días en casa con mancuernas hasta 10 kg, rueda abdominal y cuerda, generada con reglas programadas y modo entrenamiento guiado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
